@@ -999,6 +999,13 @@
     let metronomeInterval = null;
     let metronomeBpm = 110;
 
+    function ensureAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
     function playMetronomeTick() {
       const dot = document.getElementById('metronome-dot');
       if (dot) {
@@ -1011,18 +1018,18 @@
       }
       if (!soundEnabled || !metronomeEnabled) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        ensureAudio();
+        const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.value = 540;
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime);
-        osc.stop(audioCtx.currentTime + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.085);
       } catch (e) {}
     }
 
@@ -1047,6 +1054,7 @@
     }
 
     document.getElementById('btn-metronome').addEventListener('click', (e) => {
+      ensureAudio();
       metronomeEnabled = !metronomeEnabled;
       e.currentTarget.textContent = metronomeEnabled ? '💓 Metrônomo: Ligado' : '🤍 Metrônomo: Desligado';
       if (metronomeEnabled && pcrInterval) startMetronome();
@@ -1054,12 +1062,14 @@
     });
 
     document.getElementById('metronome-bpm').addEventListener('change', (e) => {
+      ensureAudio();
       metronomeBpm = parseInt(e.target.value, 10) || 110;
       if (metronomeEnabled && pcrInterval) startMetronome();
     });
 
     document.getElementById('btn-pcr-start').addEventListener('click', () => {
       if (pcrInterval) return;
+      ensureAudio();
       pcrInterval = setInterval(tickPCR, 1000);
       startMetronome();
       document.getElementById('btn-pcr-start').style.display = 'none';
