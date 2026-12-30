@@ -771,14 +771,21 @@
           <div class="card-title" style="color:var(--info);"><span>➕ Entradas (Ganhos)</span></div>
           <div class="form-row">
             <select id="in-cat">
-              <option value="Soro (SF/RL/SG)">Soro (SF / RL / SG)</option>
-              <option value="Dieta Enteral / VO">Dieta Enteral / VO</option>
-              <option value="Medicações / Diluições">Medicações / Diluições</option>
-              <option value="Hemoderivados">Hemoderivados</option>
-              <option value="Água Livre">Água Livre</option>
-              <option value="Outras Entradas">Outras Entradas</option>
+              <optgroup label="Hidratação e Dietas">
+                <option value="Soro (SF/RL/SG)">Soro (SF 0,9% / RL / SG)</option>
+                <option value="Dieta Enteral (SNG/SNE/GTT)">Dieta Enteral (SNG / SNE / GTT)</option>
+                <option value="Dieta Via Oral (VO)">Dieta Via Oral (VO)</option>
+                <option value="Água Livre / Lavagem de Sonda">Água Livre / Lavagem de Sonda</option>
+              </optgroup>
+              <optgroup label="Medicações e Outros">
+                <option value="Medicações EV / Diluições">Medicações EV / Diluições</option>
+                <option value="Nutrição Parenteral (NPT)">Nutrição Parenteral (NPT)</option>
+                <option value="Hemoderivados">Hemoderivados (CH / Plasma / Plaquetas)</option>
+                <option value="Flush / Irrigação (entrada)">Flush / Irrigação (entrada)</option>
+                <option value="Outras Entradas">Outras Entradas</option>
+              </optgroup>
             </select>
-            <input type="text" id="in-desc" placeholder="Descrição (opcional)" />
+            <input type="text" id="in-desc" placeholder="Ex.: SF 0,9% 500 mL, bomba" />
             <input type="number" id="in-vol" placeholder="mL" min="1" step="1" />
             <button class="btn btn-info" id="btn-add-in">+ Add</button>
           </div>
@@ -792,15 +799,35 @@
           <div class="card-title" style="color:var(--danger);"><span>➖ Saídas (Perdas)</span></div>
           <div class="form-row">
             <select id="out-cat">
-              <option value="Diurese">Diurese</option>
-              <option value="Drenos">Drenos</option>
-              <option value="Vômitos / SNG">Vômitos / SNG</option>
-              <option value="Evacuação Líquida">Evacuação Líquida</option>
-              <option value="Sangramento">Sangramento</option>
-              <option value="Perdas Insensíveis">Perdas Insensíveis</option>
-              <option value="Outras Saídas">Outras Saídas</option>
+              <optgroup label="Eliminações">
+                <option value="Diurese (SVD / Espontânea)">Diurese (SVD / Espontânea)</option>
+                <option value="Evacuação Líquida / Diarreia">Evacuação Líquida / Diarreia</option>
+                <option value="Vômitos">Vômitos</option>
+              </optgroup>
+              <optgroup label="Drenos (Detalhados)">
+                <option value="Dreno de Tórax (selo d'água)">Dreno de Tórax (selo d'água)</option>
+                <option value="Dreno de Porto-Vac / Hemovac">Dreno de Porto-Vac / Hemovac</option>
+                <option value="Dreno de Penrose">Dreno de Penrose</option>
+                <option value="Dreno de Jackson-Pratt (JP)">Dreno de Jackson-Pratt (JP)</option>
+                <option value="Dreno Tubular / Abdominal">Dreno Tubular / Abdominal</option>
+                <option value="Dreno de Kehr (Vias Biliares)">Dreno de Kehr (Vias Biliares)</option>
+                <option value="DVE (Derivação Ventricular Externa)">DVE (Derivação Ventricular Externa)</option>
+                <option value="Ostomias (Colostomia / Ileostomia)">Ostomias (Colostomia / Ileostomia)</option>
+              </optgroup>
+              <optgroup label="Sondas e Aspirações">
+                <option value="Aspiração de Vias Aéreas (TOT/TQT/VAS)">Aspiração de Vias Aéreas (TOT / TQT / VAS)</option>
+                <option value="Débito de SNG / SOG">Débito de SNG / SOG (resíduo gástrico)</option>
+                <option value="Débito de SNE">Débito de SNE</option>
+              </optgroup>
+              <optgroup label="Outras Perdas">
+                <option value="Sangramento / Perda Operatória">Sangramento / Perda Operatória</option>
+                <option value="Ultrafiltração (HD / CRRT)">Ultrafiltração (HD / CRRT)</option>
+                <option value="Irrigação Vesical (saída)">Irrigação Vesical (saída)</option>
+                <option value="Perdas Insensíveis">Perdas Insensíveis (suor/resp./febre)</option>
+                <option value="Outras Saídas">Outras Saídas</option>
+              </optgroup>
             </select>
-            <input type="text" id="out-desc" placeholder="Descrição (opcional)" />
+            <input type="text" id="out-desc" placeholder="Ex.: aspecto sero-hemático, purulento" />
             <input type="number" id="out-vol" placeholder="mL" min="1" step="1" />
             <button class="btn btn-danger" id="btn-add-out">+ Add</button>
           </div>
