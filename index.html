@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kit Interativo de Enfermagem — PCR, Antídotos e Balanço Hídrico</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-light: #ccfbf1;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --info: #2563eb;
+      --info-light: #dbeafe;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 20px 24px 0;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.15);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.82rem; opacity: 0.85; }
+    .edu-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    nav.tabs button {
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.88);
+      padding: 11px 18px;
+      border-radius: 10px 10px 0 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    nav.tabs button:hover { background: rgba(255, 255, 255, 0.2); }
+    nav.tabs button.active {
+      background: var(--bg);
+      color: var(--primary);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 22px auto 48px;
+      padding: 0 20px;
+    }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-warning:hover { background: #b45309; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-info:hover { background: #1d4ed8; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-2); border-color: #cbd5e1; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* PCR Timer */
+    .timer-display {
+      text-align: center;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px 16px;
+      margin-bottom: 14px;
+      position: relative;
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .timer-display.alert-cycle {
+      background: #7f1d1d;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.35);
+      animation: pulseAlert 1s infinite;
+    }
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0.12); }
+    }
+    .timer-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75; }
+    .timer-clock { font-size: 3.4rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; margin: 4px 0 10px; }
+    .timer-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    .sub-timers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) { .sub-timers { grid-template-columns: 1fr; } }
+    .sub-timer-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .sub-timer-box.warn { background: var(--warning-light); border-color: #f59e0b; }
+    .sub-timer-box.urgent { background: var(--danger-light); border-color: var(--danger); }
+    .sub-timer-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .sub-timer-val { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s linear, background 0.3s ease;
+    }
+
+    .alert-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--danger-light);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      font-weight: 700;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .alert-banner.show { display: flex; }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .log-list {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      gap: 8px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-time {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Checklist */
+    .check-group { margin-bottom: 16px; }
+    .check-group h4 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+      font-size: 0.9rem;
+    }
+    .check-item:hover { background: var(--surface-2); }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .check-item.checked span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Antidotes */
+    .search-box {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+      margin-bottom: 14px;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .substance-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .substance-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .substance-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .antidote-hero {
+      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 1px solid #99f6e4;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .antidote-name {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 8px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .info-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .info-box h4 { font-size: 0.86rem; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .info-box ul { padding-left: 18px; font-size: 0.9rem; }
+    .info-box li { margin-bottom: 5px; }
+    .safety-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--warning-light);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 0.88rem;
+    }
+
+    /* Balance Calculator */
+    .bh-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 700px) { .bh-summary { grid-template-columns: 1fr; } }
+    .bh-metric {
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .bh-metric.in { border-top: 4px solid var(--info); }
+    .bh-metric.out { border-top: 4px solid var(--danger); }
+    .bh-metric.bal-pos { border-top: 4px solid var(--info); background: #eff6ff; }
+    .bh-metric.bal-neg { border-top: 4px solid var(--warning); background: #fffbeb; }
+    .bh-metric.bal-zero { border-top: 4px solid var(--success); background: #f0fdf4; }
+    .bh-metric .label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .bh-metric .value { font-size: 2rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 0.7fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    .form-row input, .form-row select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    .bh-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .bh-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .bh-item:last-child { border-bottom: none; }
+    .bh-del {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .bh-del:hover { background: var(--danger-light); }
+
+    .ratio-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin: 12px 0;
+    }
+    .ratio-in { background: var(--info); transition: width 0.3s ease; }
+    .ratio-out { background: var(--danger); transition: width 0.3s ease; }
+
+    .edu-interpretation {
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.92rem;
+    }
+    .edu-interpretation h4 { margin-bottom: 6px; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 0 16px 28px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🩺</div>
+          <div>
+            <h1>Kit Interativo de Enfermagem</h1>
+            <p>Ferramentas didáticas para simulação realística, sala de aula e revisão clínica</p>
+          </div>
+        </div>
+        <span class="edu-badge">Uso Educativo e Simulação</span>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="active" data-tab="pcr">🚨 Carro de Parada &amp; PCR</button>
+        <button data-tab="antidotos">🧪 Guia de Antídotos</button>
+        <button data-tab="balanco">💧 Balanço Hídrico</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== ABA 1: PCR & CARRO DE PARADA ==================== -->
+    <section id="tab-pcr" class="tab-panel active">
+      <div class="grid-2">
+        <!-- Cronômetro e Registros -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>⏱️ Cronômetro de RCP</span>
+              <button class="btn btn-outline btn-sm" id="btn-sound" title="Alternar áudio">🔊 Som: Ligado</button>
+            </div>
+
+            <div class="alert-banner" id="pcr-alert-banner">
+              <span id="pcr-alert-text">Alerta de ciclo!</span>
+              <button class="btn btn-danger btn-sm" id="btn-dismiss-alert">OK</button>
+            </div>
+
+            <div class="timer-display" id="timer-display">
+              <div class="timer-label">Tempo Total de PCR</div>
+              <div class="timer-clock" id="pcr-total">00:00</div>
+              <div class="timer-controls">
+                <button class="btn btn-primary" id="btn-pcr-start">▶ Iniciar</button>
+                <button class="btn btn-warning" id="btn-pcr-pause" style="display:none;">⏸ Pausar</button>
+                <button class="btn btn-outline" id="btn-pcr-reset">↺ Zerar</button>
+              </div>
+            </div>
+
+            <div class="sub-timers">
+              <div class="sub-timer-box" id="box-cycle">
+                <div class="sub-timer-head">
+                  <span>🔄 Ciclo RCP (2 min)</span>
+                  <span id="cycle-num">Ciclo 1</span>
+                </div>
+                <div class="sub-timer-val" id="pcr-cycle">02:00</div>
+                <div class="muted" style="font-size:0.78rem;">Trocar socorrista / checar ritmo</div>
+                <div class="progress-bar"><div class="progress-fill" id="bar-cycle"></div></div>
+              </div>
+
+              <div class="sub-timer-box" id="box-epi">
+                <div class="sub-timer-head">
+                  <span>💉 Adrenalina (3–5 min)</span>
+                  <span id="epi-status">Aguardando</span>
+                </div>
+                <div class="sub-timer-val" id="pcr-epi">00:00</div>
+                <div class="muted" style="font-size:0.78rem;" id="epi-hint">Tempo desde a última dose</div>
+                <div class="progress-bar"><div class="progress-fill" id="bar-epi"></div></div>
+              </div>
+            </div>
+
+            <div class="card-title" style="margin-top:6px;">
+              <span>⚡ Registrar Ação / Medicação</span>
+            </div>
+            <div class="action-grid">
+              <button class="btn btn-danger btn-sm" onclick="logAction('Adrenalina 1 mg EV/IO', 'epi')">💉 Adrenalina 1 mg</button>
+              <button class="btn btn-info btn-sm" onclick="logAction('Choque / Desfibrilação', 'shock')">⚡ Choque</button>
+              <button class="btn btn-warning btn-sm" onclick="logAction('Amiodarona 300 mg EV/IO')">💊 Amiodarona 300</button>
+              <button class="btn btn-warning btn-sm" onclick="logAction('Amiodarona 150 mg EV/IO')">💊 Amiodarona 150</button>
+              <button class="btn btn-outline btn-sm" onclick="logAction('Lidocaína 1–1,5 mg/kg')">💊 Lidocaína</button>
+              <button class="btn btn-outline btn-sm" onclick="logAction('Ritmo Chocável (FV/TVsp)')">📈 Chocável</button>
+              <button class="btn btn-outline btn-sm" onclick="logAction('Ritmo Não Chocável (AESP/Assistolia)')">📉 Não Chocável</button>
+              <button class="btn btn-outline btn-sm" onclick="logAction('Via Aérea Avançada (IOT/DSG)')">🫁 Via Aérea</button>
+              <button class="btn btn-outline btn-sm" onclick="logAction('Acesso IV / IO pérvio')">🩸 Acesso IV/IO</button>
+              <button class="btn btn-primary btn-sm" onclick="logAction('Retorno da Circulação Espontânea (RCE)')">❤️ RCE</button>
+            </div>
+
+            <div class="stats-row">
+              <span class="stat-pill">💉 Adrenalinas: <strong id="count-epi">0</strong></span>
+              <span class="stat-pill">⚡ Choques: <strong id="count-shock">0</strong></span>
+              <span class="stat-pill">📋 Registros: <strong id="count-total">0</strong></span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:0.9rem;">Linha do Tempo da Simulação</strong>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" id="btn-copy-log">📋 Copiar resumo</button>
+                <button class="btn btn-outline btn-sm" id="btn-clear-log">Limpar</button>
+              </div>
+            </div>
+            <div class="log-list" id="pcr-log">
+              <div class="log-item muted" style="justify-content:center;">Nenhuma ação registrada ainda. Inicie o cronômetro ou clique em uma ação.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist Carro de Parada -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>🧰 Checklist do Carro de Parada</span>
+              <span class="stat-pill" id="checklist-progress-text">0/0</span>
+            </div>
+            <div class="progress-bar" style="margin-bottom:14px;">
+              <div class="progress-fill" id="checklist-progress-bar"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:8px; flex-wrap:wrap;">
+              <label class="muted" style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" id="filter-pending" /> Mostrar apenas pendentes
+              </label>
+              <button class="btn btn-outline btn-sm" id="btn-reset-checklist">↺ Desmarcar tudo</button>
+            </div>
+            <div id="checklist-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: GUIA DE ANTÍDOTOS ==================== -->
+    <section id="tab-antidotos" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>🧪 Busca Ultra-Rápida de Antídotos e Intoxicações</span>
+        </div>
+        <input type="text" id="antidote-search" class="search-box" placeholder="Busque por substância, classe ou antídoto (ex.: opioides, heparina, naloxona)..." />
+        <div class="pill-list" id="substance-pills"></div>
+        <div id="antidote-detail"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: BALANÇO HÍDRICO ==================== -->
+    <section id="tab-balanco" class="tab-panel">
+      <div class="bh-summary">
+        <div class="bh-metric in">
+          <div class="label">Total de Entradas (Ganhos)</div>
+          <div class="value" id="bh-total-in">0 mL</div>
+        </div>
+        <div class="bh-metric out">
+          <div class="label">Total de Saídas (Perdas)</div>
+          <div class="value" id="bh-total-out">0 mL</div>
+        </div>
+        <div class="bh-metric bal-zero" id="bh-balance-card">
+          <div class="label">Saldo Final</div>
+          <div class="value" id="bh-balance">0 mL</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Proporção Entradas vs. Saídas</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="btn-bh-example">✨ Carregar exemplo didático</button>
+            <button class="btn btn-outline btn-sm" id="btn-bh-clear">↺ Limpar tudo</button>
+          </div>
+        </div>
+        <div class="ratio-bar">
+          <div class="ratio-in" id="bh-bar-in" style="width:50%;"></div>
+          <div class="ratio-out" id="bh-bar-out" style="width:50%;"></div>
+        </div>
+        <div class="edu-interpretation" id="bh-interpretation">
+          <h4>💡 Interpretação Educativa</h4>
+          <p class="muted">Adicione entradas e saídas abaixo para calcular o saldo hídrico e visualizar a análise didática.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Entradas -->
+        <div class="card">
+          <div class="card-title" style="color:var(--info);"><span>➕ Entradas (Ganhos)</span></div>
+          <div class="form-row">
+            <select id="in-cat">
+              <option value="Soro (SF/RL/SG)">Soro (SF / RL / SG)</option>
+              <option value="Dieta Enteral / VO">Dieta Enteral / VO</option>
+              <option value="Medicações / Diluições">Medicações / Diluições</option>
+              <option value="Hemoderivados">Hemoderivados</option>
+              <option value="Água Livre">Água Livre</option>
+              <option value="Outras Entradas">Outras Entradas</option>
+            </select>
+            <input type="text" id="in-desc" placeholder="Descrição (opcional)" />
+            <input type="number" id="in-vol" placeholder="mL" min="1" step="1" />
+            <button class="btn btn-info" id="btn-add-in">+ Add</button>
+          </div>
+          <div class="bh-list" id="bh-list-in">
+            <div class="bh-item muted" style="justify-content:center;">Nenhuma entrada registrada.</div>
+          </div>
+        </div>
+
+        <!-- Saídas -->
+        <div class="card">
+          <div class="card-title" style="color:var(--danger);"><span>➖ Saídas (Perdas)</span></div>
+          <div class="form-row">
+            <select id="out-cat">
+              <option value="Diurese">Diurese</option>
+              <option value="Drenos">Drenos</option>
+              <option value="Vômitos / SNG">Vômitos / SNG</option>
+              <option value="Evacuação Líquida">Evacuação Líquida</option>
+              <option value="Sangramento">Sangramento</option>
+              <option value="Perdas Insensíveis">Perdas Insensíveis</option>
+              <option value="Outras Saídas">Outras Saídas</option>
+            </select>
+            <input type="text" id="out-desc" placeholder="Descrição (opcional)" />
+            <input type="number" id="out-vol" placeholder="mL" min="1" step="1" />
+            <button class="btn btn-danger" id="btn-add-out">+ Add</button>
+          </div>
+          <div class="bh-list" id="bh-list-out">
+            <div class="bh-item muted" style="justify-content:center;">Nenhuma saída registrada.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Ferramenta de apoio educativo e simulação realística em Enfermagem. Em situações reais, siga sempre os protocolos institucionais, diretrizes vigentes (AHA/SBC) e prescrição médica.
+  </footer>
+
+  <script>
+    // ==================== TABS ====================
+    document.querySelectorAll('nav.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ==================== WEB AUDIO (BEEPS) ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+    function playBeep(freq = 880, duration = 220, times = 2) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        for (let i = 0; i < times; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.18;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const start = audioCtx.currentTime + i * (duration / 1000 + 0.12);
+          osc.start(start);
+          osc.stop(start + duration / 1000);
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? '🔊 Som: Ligado' : '🔇 Som: Mudo';
+    });
+
+    // ==================== ABA 1: CRONÔMETRO PCR ====================
+    let pcrInterval = null;
+    let totalSec = 0;
+    let lastEpiSec = null; // null = nenhuma dose ainda
+    let epiAlert3Done = false;
+    let epiAlert5Done = false;
+    let logs = [];
+    let epiCount = 0;
+    let shockCount = 0;
+
+    function fmtTime(s) {
+      const m = Math.floor(s / 60).toString().padStart(2, '0');
+      const sec = (s % 60).toString().padStart(2, '0');
+      return `${m}:${sec}`;
+    }
+
+    function showBanner(text) {
+      const banner = document.getElementById('pcr-alert-banner');
+      document.getElementById('pcr-alert-text').textContent = text;
+      banner.classList.add('show');
+      document.getElementById('timer-display').classList.add('alert-cycle');
+    }
+
+    document.getElementById('btn-dismiss-alert').addEventListener('click', () => {
+      document.getElementById('pcr-alert-banner').classList.remove('show');
+      document.getElementById('timer-display').classList.remove('alert-cycle');
+    });
+
+    function updateTimerUI() {
+      document.getElementById('pcr-total').textContent = fmtTime(totalSec);
+
+      // Ciclo de 2 minutos (120s)
+      const cycleElapsed = totalSec % 120;
+      const cycleRemain = totalSec === 0 ? 120 : (cycleElapsed === 0 ? 120 : 120 - cycleElapsed);
+      const cycleNum = Math.floor(totalSec / 120) + 1;
+      document.getElementById('cycle-num').textContent = `Ciclo ${cycleNum}`;
+      document.getElementById('pcr-cycle').textContent = fmtTime(cycleRemain);
+      const barCycle = document.getElementById('bar-cycle');
+      const pctCycle = ((120 - cycleRemain) / 120) * 100;
+      barCycle.style.width = `${pctCycle}%`;
+      barCycle.style.background = cycleRemain <= 15 ? 'var(--danger)' : 'var(--primary)';
+      document.getElementById('box-cycle').classList.toggle('urgent', cycleRemain <= 10 && totalSec > 0);
+
+      // Adrenalina (3 a 5 min = 180 a 300s)
+      const epiElapsed = lastEpiSec === null ? totalSec : (totalSec - lastEpiSec);
+      document.getElementById('pcr-epi').textContent = fmtTime(epiElapsed);
+      const barEpi = document.getElementById('bar-epi');
+      const boxEpi = document.getElementById('box-epi');
+      const statusEpi = document.getElementById('epi-status');
+      barEpi.style.width = `${Math.min(100, (epiElapsed / 300) * 100)}%`;
+
+      boxEpi.classList.remove('warn', 'urgent');
+      if (epiElapsed >= 300) {
+        boxEpi.classList.add('urgent');
+        barEpi.style.background = 'var(--danger)';
+        statusEpi.textContent = 'REPETIR!';
+      } else if (epiElapsed >= 180) {
+        boxEpi.classList.add('warn');
+        barEpi.style.background = 'var(--warning)';
+        statusEpi.textContent = 'Janela aberta';
+      } else {
+        barEpi.style.background = 'var(--primary)';
+        statusEpi.textContent = lastEpiSec === null ? 'Aguardando 1ª' : 'No prazo';
+      }
+    }
+
+    function tickPCR() {
+      totalSec++;
+      if (totalSec > 0 && totalSec % 120 === 0) {
+        playBeep(920, 260, 3);
+        showBanner(`🔄 ${fmtTime(totalSec)} — 2 MINUTOS: Trocar socorrista e checar ritmo!`);
+      }
+      const epiElapsed = lastEpiSec === null ? totalSec : (totalSec - lastEpiSec);
+      if (epiElapsed === 180 && !epiAlert3Done) {
+        epiAlert3Done = true;
+        playBeep(660, 180, 2);
+        showBanner(`💉 Janela de Adrenalina aberta (3 min)! Avalie dose conforme protocolo.`);
+      }
+      if (epiElapsed === 300 && !epiAlert5Done) {
+        epiAlert5Done = true;
+        playBeep(1040, 260, 3);
+        showBanner(`⚠️ Adrenalina: 5 minutos atingidos! Administrar/avaliar próxima dose.`);
+      }
+      updateTimerUI();
+    }
+
+    document.getElementById('btn-pcr-start').addEventListener('click', () => {
+      if (pcrInterval) return;
+      pcrInterval = setInterval(tickPCR, 1000);
+      document.getElementById('btn-pcr-start').style.display = 'none';
+      document.getElementById('btn-pcr-pause').style.display = 'inline-flex';
+      if (totalSec === 0) logAction('Início da RCP / Cronômetro iniciado');
+    });
+
+    document.getElementById('btn-pcr-pause').addEventListener('click', () => {
+      clearInterval(pcrInterval);
+      pcrInterval = null;
+      document.getElementById('btn-pcr-start').style.display = 'inline-flex';
+      document.getElementById('btn-pcr-pause').style.display = 'none';
+    });
+
+    document.getElementById('btn-pcr-reset').addEventListener('click', () => {
+      clearInterval(pcrInterval);
+      pcrInterval = null;
+      totalSec = 0;
+      lastEpiSec = null;
+      epiAlert3Done = false;
+      epiAlert5Done = false;
+      document.getElementById('btn-pcr-start').style.display = 'inline-flex';
+      document.getElementById('btn-pcr-pause').style.display = 'none';
+      document.getElementById('pcr-alert-banner').classList.remove('show');
+      document.getElementById('timer-display').classList.remove('alert-cycle');
+      updateTimerUI();
+    });
+
+    function renderLog() {
+      const container = document.getElementById('pcr-log');
+      document.getElementById('count-epi').textContent = epiCount;
+      document.getElementById('count-shock').textContent = shockCount;
+      document.getElementById('count-total').textContent = logs.length;
+      if (logs.length === 0) {
+        container.innerHTML = `<div class="log-item muted" style="justify-content:center;">Nenhuma ação registrada ainda. Inicie o cronômetro ou clique em uma ação.</div>`;
+        return;
+      }
+      container.innerHTML = logs.map(item => `
+        <div class="log-item">
+          <span class="log-time">${item.time}</span>
+          <span style="flex:1;">${item.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function logAction(label, type = '') {
+      const now = fmtTime(totalSec);
+      if (type === 'epi') {
+        epiCount++;
+        lastEpiSec = totalSec;
+        epiAlert3Done = false;
+        epiAlert5Done = false;
+        document.getElementById('pcr-alert-banner').classList.remove('show');
+        document.getElementById('timer-display').classList.remove('alert-cycle');
+        updateTimerUI();
+      }
+      if (type === 'shock') shockCount++;
+      logs.unshift({ time: now, label });
+      renderLog();
+    }
+
+    document.getElementById('btn-clear-log').addEventListener('click', () => {
+      logs = [];
+      epiCount = 0;
+      shockCount = 0;
+      renderLog();
+    });
+
+    document.getElementById('btn-copy-log').addEventListener('click', () => {
+      const text = `RESUMO DA SIMULAÇÃO DE PCR\nDuração: ${fmtTime(totalSec)} | Adrenalinas: ${epiCount} | Choques: ${shockCount}\n\n` +
+        logs.slice().reverse().map(l => `[${l.time}] ${l.label}`).join('\n');
+      navigator.clipboard?.writeText(text).then(() => {
+        const btn = document.getElementById('btn-copy-log');
+        btn.textContent = '✅ Copiado!';
+        setTimeout(() => btn.textContent = '📋 Copiar resumo', 1800);
+      });
+    });
+
+    // ==================== CHECKLIST CARRO DE PARADA ====================
+    const checklistData = [
+      {
+        group: '1ª Gaveta — Medicações de Emergência',
+        items: [
+          'Adrenalina 1 mg/mL (ampolas)',
+          'Amiodarona 150 mg/3 mL',
+          'Atropina 0,5 mg/mL',
+          'Lidocaína 2% sem vasoconstritor',
+          'Sulfato de Magnésio 50%',
+          'Bicarbonato de Sódio 8,4%',
+          'Glicose 50% (ampolas)',
+          'Água destilada / SF 0,9% para diluição'
+        ]
+      },
+      {
+        group: '2ª Gaveta — Acesso Venoso e Materiais',
+        items: [
+          'Cateteres venosos periféricos (14G a 22G)',
+          'Seringas (5 mL, 10 mL, 20 mL) e agulhas',
+          'Equipos macrogotas e torneirinha 3 vias',
+          'Garrote, gazes estéreis e álcool 70%',
+          'Soro Fisiológico 0,9% 500 mL / Ringer Lactato'
+        ]
+      },
+      {
+        group: '3ª Gaveta — Via Aérea',
+        items: [
+          'Laringoscópio testado + lâminas (retas/curvas)',
+          'Tubos orotraqueais (6,5 a 8,5) + fio guia',
+          'Cânula de Guedel (tamanhos variados)',
+          'Máscara laríngea / dispositivo supraglótico',
+          'Fixador de tubo e seringa de 10 mL (cuff)',
+          'Sondas de aspiração traqueal'
+        ]
+      },
+      {
+        group: 'Equipamentos Externos',
+        items: [
+          'Desfibrilador / DEA carregado + pás e gel',
+          'Ambu (bolsa-válvula-máscara) adulto + reservatório',
+          'Torpedo de O₂ cheio + fluxômetro e extensão',
+          'Tábua rígida de RCP',
+          'Aspirador portátil / rede testada'
+        ]
+      }
+    ];
+
+    let checkState = {};
+    function renderChecklist() {
+      const onlyPending = document.getElementById('filter-pending').checked;
+      const container = document.getElementById('checklist-container');
+      let total = 0, done = 0;
+
+      container.innerHTML = checklistData.map((g, gi) => {
+        const itemsHtml = g.items.map((text, ii) => {
+          const key = `${gi}-${ii}`;
+          total++;
+          const isChecked = !!checkState[key];
+          if (isChecked) done++;
+          if (onlyPending && isChecked) return '';
+          return `
+            <label class="check-item ${isChecked ? 'checked' : ''}">
+              <input type="checkbox" data-key="${key}" ${isChecked ? 'checked' : ''} />
+              <span>${text}</span>
+            </label>
+          `;
+        }).join('');
+        if (!itemsHtml.trim()) return '';
+        return `<div class="check-group"><h4>${g.group}</h4>${itemsHtml}</div>`;
+      }).join('');
+
+      if (!container.innerHTML.trim()) {
+        container.innerHTML = `<p class="muted" style="text-align:center; padding:18px;">🎉 Todos os itens do carro de parada foram conferidos!</p>`;
+      }
+
+      document.getElementById('checklist-progress-text').textContent = `${done}/${total}`;
+      document.getElementById('checklist-progress-bar').style.width = `${total ? (done / total) * 100 : 0}%`;
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          checkState[e.target.dataset.key] = e.target.checked;
+          renderChecklist();
+        });
+      });
+    }
+
+    document.getElementById('filter-pending').addEventListener('change', renderChecklist);
+    document.getElementById('btn-reset-checklist').addEventListener('click', () => {
+      checkState = {};
+      renderChecklist();
+    });
+    renderChecklist();
+
+    // ==================== ABA 2: GUIA DE ANTÍDOTOS ====================
+    const antidotes = [
+      {
+        id: 'opioides',
+        name: 'Opioides',
+        examples: 'Morfina, Fentanil, Tramadol, Codeína, Metadona',
+        antidote: 'Naloxona',
+        route: 'EV (preferencial), IM, SC ou Intranasal',
+        signs: ['Depressão respiratória (FR < 12 irpm)', 'Miose (pupilas puntiformes)', 'Rebaixamento do nível de consciência'],
+        monitoring: [
+          'Frequência respiratória e SpO₂ contínuas',
+          'Nível de consciência / sedação',
+          'Reavaliação após 2–5 min (meia-vida da naloxona é curta)',
+          'Risco de renarcotização — manter observação prolongada'
+        ],
+        safety: 'Em usuários crônicos de opioides, doses altas ou rápidas podem precipitar síndrome de abstinência aguda (agitação, vômitos, hipertensão). Titular para restaurar a ventilação.'
+      },
+      {
+        id: 'benzodiazepinicos',
+        name: 'Benzodiazepínicos',
+        examples: 'Diazepam, Midazolam, Lorazepam, Clonazepam',
+        antidote: 'Flumazenil',
+        route: 'EV (infusão lenta / bolus titulado)',
+        signs: ['Sonolência profunda / coma', 'Ataxia e disartria', 'Hiporreflexia e depressão respiratória leve/moderada'],
+        monitoring: [
+          'Padrão respiratório e oximetria',
+          'ECG contínuo e pressão arterial',
+          'Escala de Coma de Glasgow e pupilas',
+          'Atenção para ressedação após 30–60 min'
+        ],
+        safety: 'Contraindicado em suspeita de coingestão de antidepressivos tricíclicos, epilepsia ou uso crônico de benzodiazepínicos pelo risco de convulsões refratárias e arritmias.'
+      },
+      {
+        id: 'heparina',
+        name: 'Heparina (HNF / HBPM)',
+        examples: 'Heparina não fracionada (HNF) e Enoxaparina',
+        antidote: 'Sulfato de Protamina',
+        route: 'EV lenta (no mínimo 10 min)',
+        signs: ['Sangramento ativo (epistaxe, hematúria, melena)', 'Equimoses extensas', 'TTPa muito alargado'],
+        monitoring: [
+          'Sinais vitais (especialmente PA — risco de hipotensão)',
+          'Sinais de reação anafilactoide/broncoespasmo',
+          'Controle de TTPa e hemograma/hemoglobina',
+          'Vigilância de sítios de punção e sangramento oculto'
+        ],
+        safety: 'A infusão rápida pode causar hipotensão severa, bradicardia e anafilaxia. A protamina reverte totalmente a HNF e apenas parcialmente a HBPM.'
+      },
+      {
+        id: 'varfarina',
+        name: 'Varfarina',
+        examples: 'Antagonista de vitamina K (cumínico)',
+        antidote: 'Vitamina K (Fitomenadiona) + CCP (em sangramento grave)',
+        route: 'VO ou EV (diluída e lenta); CCP via EV',
+        signs: ['INR supraterapêutico (> 4,5 ou > 10)', 'Sangramentos mucosos, TGI ou SNC', 'Queda de hemoglobina'],
+        monitoring: [
+          'INR seriado (antes e após a conduta)',
+          'Sinais vitais e nível de consciência (suspeita de AVC hemorrágico)',
+          'Débito urinário e aspecto de fezes/vômitos',
+          'Vigiar possível reação anafilactoide com Vitamina K EV'
+        ],
+        safety: 'A Vitamina K leva horas (6–24h) para normalizar o INR; em sangramento grave com risco de morte, utiliza-se Concentrado de Complexo Protrombínico (CCP) conforme protocolo.'
+      },
+      {
+        id: 'organofosforados',
+        name: 'Organofosforados',
+        examples: 'Inseticidas/agrotóxicos, carbamatos (síndrome colinérgica)',
+        antidote: 'Atropina + Pralidoxima (em organofosforados)',
+        route: 'EV (atropina titulada até atropinização)',
+        signs: ['Broncorreia, sialorreia e sudorese profusa', 'Miose, lacrimejamento e vômitos/diarreia', 'Bradicardia e fasciculações musculares'],
+        monitoring: [
+          'Secreções pulmonares e ausculta (parâmetro principal de atropinização)',
+          'Frequência cardíaca, PA e SpO₂',
+          'Padrão respiratório (risco de fadiga/insuficiência respiratória)',
+          'Descontaminação cutânea/ocular com EPI adequado'
+        ],
+        safety: 'A prioridade imediata é proteger a equipe (EPI), manter vias aéreas pérvias e secar secreções brônquicas com atropina. Não interrompa a atropina abruptamente.'
+      },
+      {
+        id: 'paracetamol',
+        name: 'Paracetamol (Acetaminofeno)',
+        examples: 'Analgésico/antitérmico em superdosagem',
+        antidote: 'N-acetilcisteína (NAC)',
+        route: 'VO ou EV (conforme protocolo/tempo de ingestão)',
+        signs: ['Náuseas, vômitos e dor em hipocôndrio direito (fase inicial)', 'Pode ser assintomático nas primeiras 24h', 'Evolução para hepatotoxicidade / icterícia'],
+        monitoring: [
+          'Enzimas hepáticas (TGO/AST, TGP/ALT) e bilirrubinas',
+          'INR / tempo de protrombina e função renal',
+          'Nível sérico de paracetamol (nomograma de Rumack-Matthew, se disponível)',
+          'Reações adversas à NAC EV (prurido, flushing, broncoespasmo)'
+        ],
+        safety: 'A eficácia é máxima quando iniciada nas primeiras 8 horas após a ingestão. Nunca aguarde sintomas hepáticos para monitorar e iniciar o antídoto se indicado.'
+      },
+      {
+        id: 'magnesio',
+        name: 'Sulfato de Magnésio',
+        examples: 'Hipermagnesemia (ex.: manejo de pré-eclâmpsia/eclâmpsia)',
+        antidote: 'Gluconato de Cálcio 10%',
+        route: 'EV lenta (3 a 10 min) sob monitorização',
+        signs: ['Perda do reflexo patelar', 'Depressão respiratória (FR < 12–16 irpm)', 'Oligúria e sonolência'],
+        monitoring: [
+          'Reflexos tendinosos profundos (patelar)',
+          'Frequência respiratória e diurese horária',
+          'Monitorização cardíaca (risco de bloqueios/bradicardia)'
+        ],
+        safety: 'O gluconato de cálcio deve estar sempre preparado à beira-leito durante a infusão de sulfato de magnésio.'
+      }
+    ];
+
+    let selectedAntidoteId = antidotes[0].id;
+
+    function renderAntidotePills(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const filtered = antidotes.filter(a =>
+        a.name.toLowerCase().includes(q) ||
+        a.antidote.toLowerCase().includes(q) ||
+        a.examples.toLowerCase().includes(q)
+      );
+      const pills = document.getElementById('substance-pills');
+      if (filtered.length === 0) {
+        pills.innerHTML = `<span class="muted">Nenhuma substância encontrada para "${filter}".</span>`;
+        document.getElementById('antidote-detail').innerHTML = '';
+        return;
+      }
+      if (!filtered.some(a => a.id === selectedAntidoteId)) {
+        selectedAntidoteId = filtered[0].id;
+      }
+      pills.innerHTML = filtered.map(a => `
+        <button class="substance-pill ${a.id === selectedAntidoteId ? 'active' : ''}" data-id="${a.id}">${a.name}</button>
+      `).join('');
+      pills.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedAntidoteId = btn.dataset.id;
+          renderAntidotePills(document.getElementById('antidote-search').value);
+          renderAntidoteDetail();
+        });
+      });
+      renderAntidoteDetail();
+    }
+
+    function renderAntidoteDetail() {
+      const a = antidotes.find(x => x.id === selectedAntidoteId);
+      if (!a) return;
+      document.getElementById('antidote-detail').innerHTML = `
+        <div class="antidote-hero">
+          <div class="muted" style="font-weight:700; text-transform:uppercase; font-size:0.78rem;">Substância: ${a.name} (${a.examples})</div>
+          <div class="antidote-name">💊 ${a.antidote}</div>
+          <div><strong>Via de administração:</strong> ${a.route}</div>
+        </div>
+        <div class="info-grid">
+          <div class="info-box">
+            <h4>🚨 Sinais de Intoxicação</h4>
+            <ul>${a.signs.map(s => `<li>${s}</li>`).join('')}</ul>
+          </div>
+          <div class="info-box">
+            <h4>🩺 Pontos Críticos de Monitoramento</h4>
+            <ul>${a.monitoring.map(m => `<li>${m}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div class="safety-box"><strong>⚠️ Alerta de Segurança:</strong> ${a.safety}</div>
+      `;
+    }
+
+    document.getElementById('antidote-search').addEventListener('input', (e) => {
+      renderAntidotePills(e.target.value);
+    });
+    renderAntidotePills();
+
+    // ==================== ABA 3: BALANÇO HÍDRICO ====================
+    let bhIn = [];
+    let bhOut = [];
+
+    function renderBH() {
+      const totalIn = bhIn.reduce((s, i) => s + i.vol, 0);
+      const totalOut = bhOut.reduce((s, i) => s + i.vol, 0);
+      const balance = totalIn - totalOut;
+
+      document.getElementById('bh-total-in').textContent = `${totalIn} mL`;
+      document.getElementById('bh-total-out').textContent = `${totalOut} mL`;
+      document.getElementById('bh-balance').textContent = `${balance > 0 ? '+' : ''}${balance} mL`;
+
+      const balCard = document.getElementById('bh-balance-card');
+      balCard.classList.remove('bal-pos', 'bal-neg', 'bal-zero');
+      if (balance > 0) balCard.classList.add('bal-pos');
+      else if (balance < 0) balCard.classList.add('bal-neg');
+      else balCard.classList.add('bal-zero');
+
+      const sumAll = totalIn + totalOut;
+      document.getElementById('bh-bar-in').style.width = sumAll ? `${(totalIn / sumAll) * 100}%` : '50%';
+      document.getElementById('bh-bar-out').style.width = sumAll ? `${(totalOut / sumAll) * 100}%` : '50%';
+
+      const listIn = document.getElementById('bh-list-in');
+      listIn.innerHTML = bhIn.length ? bhIn.map((item, idx) => `
+        <div class="bh-item">
+          <span><strong>${item.cat}</strong>${item.desc ? ' — ' + item.desc : ''}</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <strong>+${item.vol} mL</strong>
+            <button class="bh-del" onclick="delBH('in', ${idx})" title="Remover">×</button>
+          </span>
+        </div>
+      `).join('') : `<div class="bh-item muted" style="justify-content:center;">Nenhuma entrada registrada.</div>`;
+
+      const listOut = document.getElementById('bh-list-out');
+      listOut.innerHTML = bhOut.length ? bhOut.map((item, idx) => `
+        <div class="bh-item">
+          <span><strong>${item.cat}</strong>${item.desc ? ' — ' + item.desc : ''}</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <strong>-${item.vol} mL</strong>
+            <button class="bh-del" onclick="delBH('out', ${idx})" title="Remover">×</button>
+          </span>
+        </div>
+      `).join('') : `<div class="bh-item muted" style="justify-content:center;">Nenhuma saída registrada.</div>`;
+
+      const interp = document.getElementById('bh-interpretation');
+      if (totalIn === 0 && totalOut === 0) {
+        interp.innerHTML = `<h4>💡 Interpretação Educativa</h4><p class="muted">Adicione entradas e saídas abaixo para calcular o saldo hídrico e visualizar a análise didática.</p>`;
+      } else if (balance > 500) {
+        interp.innerHTML = `<h4>🔵 Balanço Hídrico Positivo (+${balance} mL)</h4>
+          <p>As <strong>entradas superaram as saídas</strong> (retenção hídrica). Em contexto clínico, exige atenção para sinais de <strong>sobrecarga de volume/hipervolemia</strong>: edema periférico, estertores pulmonares, dispneia, aumento de peso e pressão venosa central elevada. Sempre correlacione com a meta terapêutica (ex.: pacientes sépticos em ressuscitação volêmica vs. pacientes com IC/DRC).</p>`;
+      } else if (balance > 0) {
+        interp.innerHTML = `<h4>🟢 Balanço Hídrico Levemente Positivo (+${balance} mL)</h4>
+          <p>Saldo discretamente positivo, frequentemente esperado quando há oferta de líquidos/soroterapia e função renal preservada. Continue monitorando diurese, sinais vitais e balanço acumulado de 24 horas.</p>`;
+      } else if (balance < -500) {
+        interp.innerHTML = `<h4>🟠 Balanço Hídrico Negativo (${balance} mL)</h4>
+          <p>As <strong>saídas superaram as entradas</strong>. Pode ser desejado (ex.: uso de diuréticos em edema agudo/hipervolemia) ou sinal de alerta para <strong>desidratação/hipovolemia</strong>. Avalie turgor cutâneo, mucosas, enchimento capilar, taquicardia, hipotensão e risco de lesão renal aguda.</p>`;
+      } else if (balance < 0) {
+        interp.innerHTML = `<h4>🟡 Balanço Hídrico Levemente Negativo (${balance} mL)</h4>
+          <p>Perdas ligeiramente maiores que os ganhos. Em geral é bem tolerado em curto prazo, mas vale observar a tendência ao longo do plantão e garantir reposição conforme prescrição.</p>`;
+      } else {
+        interp.innerHTML = `<h4>✅ Balanço Hídrico Neutro (0 mL)</h4>
+          <p>Entradas e saídas estão perfeitamente equilibradas neste registro. Lembre-se de considerar se as <strong>perdas insensíveis</strong> (suor e respiração) e a diurese horária adequada foram incluídas na análise clínica.</p>`;
+      }
+    }
+
+    function delBH(type, idx) {
+      if (type === 'in') bhIn.splice(idx, 1);
+      else bhOut.splice(idx, 1);
+      renderBH();
+    }
+
+    document.getElementById('btn-add-in').addEventListener('click', () => {
+      const vol = parseInt(document.getElementById('in-vol').value, 10);
+      if (!vol || vol <= 0) return;
+      bhIn.push({
+        cat: document.getElementById('in-cat').value,
+        desc: document.getElementById('in-desc').value.trim(),
+        vol
+      });
+      document.getElementById('in-desc').value = '';
+      document.getElementById('in-vol').value = '';
+      renderBH();
+    });
+
+    document.getElementById('btn-add-out').addEventListener('click', () => {
+      const vol = parseInt(document.getElementById('out-vol').value, 10);
+      if (!vol || vol <= 0) return;
+      bhOut.push({
+        cat: document.getElementById('out-cat').value,
+        desc: document.getElementById('out-desc').value.trim(),
+        vol
+      });
+      document.getElementById('out-desc').value = '';
+      document.getElementById('out-vol').value = '';
+      renderBH();
+    });
+
+    document.getElementById('btn-bh-example').addEventListener('click', () => {
+      bhIn = [
+        { cat: 'Soro (SF/RL/SG)', desc: 'SF 0,9% manutenção', vol: 1000 },
+        { cat: 'Dieta Enteral / VO', desc: 'Dieta enteral 24h', vol: 1200 },
+        { cat: 'Medicações / Diluições', desc: 'Antibióticos + diluições', vol: 350 }
+      ];
+      bhOut = [
+        { cat: 'Diurese', desc: 'SVD em 24h', vol: 1450 },
+        { cat: 'Drenos', desc: 'Dreno tubular', vol: 180 },
+        { cat: 'Vômitos / SNG', desc: '1 episódio', vol: 150 }
+      ];
+      renderBH();
+    });
+
+    document.getElementById('btn-bh-clear').addEventListener('click', () => {
+      bhIn = [];
+      bhOut = [];
+      renderBH();
+    });
+
+    updateTimerUI();
+    renderBH();
+  </script>
+</body>
+</html>
