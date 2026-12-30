@@ -12,32 +12,37 @@
     gtag('js', new Date());
     gtag('config', 'G-0KBZF6HCLP');
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f4f6fc;
       --surface: #ffffff;
       --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #0f766e;
-      --primary-hover: #0d9488;
-      --primary-light: #ccfbf1;
+      --text: #050a30;
+      --text-strong: #000000;
+      --muted: #3f4868;
+      --border: #d8dfef;
+      --primary: #050a30;
+      --primary-hover: #0e1758;
+      --primary-light: #e4e9f7;
+      --accent: #f7d101;
       --danger: #dc2626;
       --danger-light: #fee2e2;
       --warning: #d97706;
       --warning-light: #fef3c7;
-      --info: #2563eb;
+      --info: #1d4ed8;
       --info-light: #dbeafe;
       --success: #16a34a;
       --success-light: #dcfce7;
       --radius: 14px;
-      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --shadow: 0 4px 18px rgba(5, 10, 48, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: "Open Sans", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -45,10 +50,11 @@
     }
 
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
-      color: #fff;
+      background: #050a30;
+      color: #ffffff;
       padding: 20px 24px 0;
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.15);
+      border-bottom: 4px solid var(--accent);
+      box-shadow: 0 2px 12px rgba(5, 10, 48, 0.22);
     }
     .header-inner {
       max-width: 1180px;
@@ -71,20 +77,23 @@
       width: 42px;
       height: 42px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.15);
+      background: var(--accent);
+      color: #050a30;
       display: grid;
       place-items: center;
       font-size: 22px;
+      font-weight: 800;
     }
-    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
-    .brand p { font-size: 0.82rem; opacity: 0.85; }
+    .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; }
+    .brand p { font-size: 0.82rem; color: #e2e8f0; }
     .edu-badge {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: var(--accent);
+      color: #050a30;
+      border: 1px solid #d4b200;
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 800;
     }
 
     nav.tabs {
@@ -94,20 +103,21 @@
     }
     nav.tabs button {
       border: none;
-      background: rgba(255, 255, 255, 0.1);
-      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
       padding: 11px 18px;
       border-radius: 10px 10px 0 0;
       font-size: 0.92rem;
-      font-weight: 600;
+      font-weight: 700;
+      font-family: "Open Sans", Arial, sans-serif;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.18s ease;
     }
-    nav.tabs button:hover { background: rgba(255, 255, 255, 0.2); }
+    nav.tabs button:hover { background: rgba(255, 255, 255, 0.22); }
     nav.tabs button.active {
-      background: var(--bg);
-      color: var(--primary);
+      background: var(--accent);
+      color: #050a30;
     }
 
     main {
@@ -506,15 +516,15 @@
       text-align: center;
     }
     .btn-support {
-      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
-      color: #fff;
-      border: none;
+      background: #f7d101;
+      color: #050a30;
+      border: 2px solid #050a30;
       border-radius: 999px;
-      padding: 11px 22px;
+      padding: 11px 24px;
       font-size: 0.92rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+      box-shadow: 0 4px 12px rgba(5, 10, 48, 0.16);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
       display: inline-flex;
       align-items: center;
@@ -522,7 +532,7 @@
     }
     .btn-support:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.32);
+      box-shadow: 0 6px 16px rgba(5, 10, 48, 0.24);
     }
     .pix-support-card {
       max-height: 0;
