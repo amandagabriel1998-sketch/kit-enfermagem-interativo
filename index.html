@@ -621,6 +621,19 @@
               </div>
             </div>
 
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:14px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="metronome-dot" style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#94a3b8; transition:transform 0.08s ease, background 0.08s ease;"></span>
+                <strong style="font-size:0.86rem;">Ritmo da RCP</strong>
+                <select id="metronome-bpm" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:0.82rem; font-weight:600; background:#fff;">
+                  <option value="100">100 BPM</option>
+                  <option value="110" selected>110 BPM</option>
+                  <option value="120">120 BPM</option>
+                </select>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-metronome" title="Ligar ou desligar o som do ritmo de compressões">💓 Metrônomo: Ligado</button>
+            </div>
+
             <div class="sub-timers">
               <div class="sub-timer-box" id="box-cycle">
                 <div class="sub-timer-head">
@@ -968,9 +981,74 @@
       updateTimerUI();
     }
 
+    // ==================== METRÔNOMO RCP ====================
+    let metronomeEnabled = true;
+    let metronomeInterval = null;
+    let metronomeBpm = 110;
+
+    function playMetronomeTick() {
+      const dot = document.getElementById('metronome-dot');
+      if (dot) {
+        dot.style.background = '#dc2626';
+        dot.style.transform = 'scale(1.45)';
+        setTimeout(() => {
+          dot.style.background = metronomeInterval ? '#0f766e' : '#94a3b8';
+          dot.style.transform = 'scale(1)';
+        }, 95);
+      }
+      if (!soundEnabled || !metronomeEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = 540;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.06);
+      } catch (e) {}
+    }
+
+    function startMetronome() {
+      stopMetronome();
+      if (!metronomeEnabled || !pcrInterval) return;
+      const ms = Math.round(60000 / metronomeBpm);
+      playMetronomeTick();
+      metronomeInterval = setInterval(playMetronomeTick, ms);
+    }
+
+    function stopMetronome() {
+      if (metronomeInterval) {
+        clearInterval(metronomeInterval);
+        metronomeInterval = null;
+      }
+      const dot = document.getElementById('metronome-dot');
+      if (dot) {
+        dot.style.background = '#94a3b8';
+        dot.style.transform = 'scale(1)';
+      }
+    }
+
+    document.getElementById('btn-metronome').addEventListener('click', (e) => {
+      metronomeEnabled = !metronomeEnabled;
+      e.currentTarget.textContent = metronomeEnabled ? '💓 Metrônomo: Ligado' : '🤍 Metrônomo: Desligado';
+      if (metronomeEnabled && pcrInterval) startMetronome();
+      else stopMetronome();
+    });
+
+    document.getElementById('metronome-bpm').addEventListener('change', (e) => {
+      metronomeBpm = parseInt(e.target.value, 10) || 110;
+      if (metronomeEnabled && pcrInterval) startMetronome();
+    });
+
     document.getElementById('btn-pcr-start').addEventListener('click', () => {
       if (pcrInterval) return;
       pcrInterval = setInterval(tickPCR, 1000);
+      startMetronome();
       document.getElementById('btn-pcr-start').style.display = 'none';
       document.getElementById('btn-pcr-pause').style.display = 'inline-flex';
       if (totalSec === 0) logAction('Início da RCP / Cronômetro iniciado');
@@ -979,6 +1057,7 @@
     document.getElementById('btn-pcr-pause').addEventListener('click', () => {
       clearInterval(pcrInterval);
       pcrInterval = null;
+      stopMetronome();
       document.getElementById('btn-pcr-start').style.display = 'inline-flex';
       document.getElementById('btn-pcr-pause').style.display = 'none';
     });
@@ -986,6 +1065,7 @@
     document.getElementById('btn-pcr-reset').addEventListener('click', () => {
       clearInterval(pcrInterval);
       pcrInterval = null;
+      stopMetronome();
       totalSec = 0;
       lastEpiSec = null;
       epiAlert3Done = false;
