@@ -961,6 +961,17 @@
       }
     }
 
+    function speakText(text) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'pt-BR';
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
     function tickPCR() {
       totalSec++;
       if (totalSec > 0 && totalSec % 120 === 0) {
@@ -971,12 +982,14 @@
       if (epiElapsed === 180 && !epiAlert3Done) {
         epiAlert3Done = true;
         playBeep(660, 180, 2);
-        showBanner(`💉 Janela de Adrenalina aberta (3 min)! Avalie dose conforme protocolo.`);
+        speakText('Quer administrar adrenalina?');
+        showBanner(`💉 Janela de Adrenalina aberta (3 min)! Quer administrar adrenalina?`);
       }
       if (epiElapsed === 300 && !epiAlert5Done) {
         epiAlert5Done = true;
         playBeep(1040, 260, 3);
-        showBanner(`⚠️ Adrenalina: 5 minutos atingidos! Administrar/avaliar próxima dose.`);
+        speakText('Quer administrar adrenalina?');
+        showBanner(`⚠️ Adrenalina: 5 minutos atingidos! Quer administrar adrenalina?`);
       }
       updateTimerUI();
     }
