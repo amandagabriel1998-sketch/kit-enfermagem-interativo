@@ -1146,9 +1146,39 @@
       renderLog();
     });
 
+    function describeActionForNote(label) {
+      if (label.includes('Início da RCP')) return 'Iniciadas manobras de Reanimação Cardiopulmonar (RCP) e cronômetro de atendimento.';
+      if (label.includes('Adrenalina')) return 'Administrada Adrenalina 1 mg EV/IO, seguida de flush de solução salina e elevação do membro (conforme protocolo).';
+      if (label.includes('Amiodarona 300')) return 'Administrada Amiodarona 300 mg EV/IO em bolus (1ª dose de antiarrítmico).';
+      if (label.includes('Amiodarona 150')) return 'Administrada Amiodarona 150 mg EV/IO em bolus (2ª dose de antiarrítmico).';
+      if (label.includes('Lidocaína')) return 'Administrada Lidocaína 1–1,5 mg/kg EV/IO como antiarrítmico alternativo.';
+      if (label.includes('Choque')) return 'Realizado choque / desfibrilação elétrica, com retomada imediata das compressões torácicas.';
+      if (label.includes('Ritmo Não Chocável')) return 'Identificado ritmo não chocável (AESP / Assistolia). Mantida RCP de alta qualidade e abordagem medicamentosa.';
+      if (label.includes('Ritmo Chocável')) return 'Identificado ritmo chocável (FV / TV sem pulso).';
+      if (label.includes('Acesso IV / IO')) return 'Realizado acesso venoso periférico / intraósseo (IV/IO) pérvio para infusão de medicações.';
+      if (label.includes('Via Aérea Avançada')) return 'Estabelecida via aérea avançada (IOT / dispositivo supraglótico), mantendo compressões contínuas e ventilações assincrônicas.';
+      if (label.includes('RCE')) return 'Constatado Retorno da Circulação Espontânea (RCE). Iniciados cuidados pós-PCR.';
+      return `Registrado: ${label}.`;
+    }
+
     document.getElementById('btn-copy-log').addEventListener('click', () => {
-      const text = `RESUMO DA SIMULAÇÃO DE PCR\nDuração: ${fmtTime(totalSec)} | Adrenalinas: ${epiCount} | Choques: ${shockCount}\n\n` +
-        logs.slice().reverse().map(l => `[${l.time}] ${l.label}`).join('\n');
+      const chronological = logs.slice().reverse();
+      const hasRCE = chronological.some(l => l.label.includes('RCE'));
+      const nowStr = new Date().toLocaleString('pt-BR');
+      const timelineLines = chronological.map(l => `[${l.time}] ${describeActionForNote(l.label)}`).join('\n');
+
+      const summaryParagraph =
+        `Realizado atendimento de simulação de Parada Cardiorrespiratória (PCR) com duração total de ${fmtTime(totalSec)}. ` +
+        `Durante o atendimento foram realizadas ${epiCount} dose(s) de adrenalina e ${shockCount} choque(s)/desfibrilação(ões). ` +
+        `Desfecho registrado: ${hasRCE ? 'Retorno da Circulação Espontânea (RCE) alcançado.' : 'Em andamento / RCE não registrado.'}`;
+
+      const text =
+        `ANOTAÇÃO COMPLETA — SIMULAÇÃO DE PCR\n` +
+        `Data/Hora do registro: ${nowStr}\n` +
+        `Duração: ${fmtTime(totalSec)} | Adrenalinas: ${epiCount} | Choques: ${shockCount} | Eventos: ${logs.length}\n\n` +
+        `RESUMO CLÍNICO:\n${summaryParagraph}\n\n` +
+        `REGISTRO CRONOLÓGICO DETALHADO:\n${timelineLines || 'Nenhum evento registrado.'}`;
+
       navigator.clipboard?.writeText(text).then(() => {
         const btn = document.getElementById('btn-copy-log');
         btn.textContent = '✅ Copiado!';
