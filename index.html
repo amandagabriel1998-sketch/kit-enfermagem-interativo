@@ -1159,8 +1159,25 @@
       `).join('');
     }
 
+    function getSpokenConfirmation(label) {
+      if (label.includes('Início da RCP')) return null; // já fala "Iniciando RCP"
+      if (label.includes('Adrenalina')) return 'Adrenalina administrada';
+      if (label.includes('Choque')) return 'Choque aplicado';
+      if (label.includes('Amiodarona 300')) return 'Amiodarona 300 miligramas administrada';
+      if (label.includes('Amiodarona 150')) return 'Amiodarona 150 miligramas administrada';
+      if (label.includes('Lidocaína')) return 'Lidocaína administrada';
+      if (label.includes('Ritmo Não Chocável')) return 'Ritmo não chocável identificado';
+      if (label.includes('Ritmo Chocável')) return 'Ritmo chocável identificado';
+      if (label.includes('Via Aérea Avançada')) return 'Via aérea avançada realizada';
+      if (label.includes('Acesso IV / IO')) return 'Acesso venoso realizado';
+      if (label.includes('RCE')) return 'Retorno da circulação espontânea';
+      return label;
+    }
+
     function logAction(label, type = '') {
       const now = fmtTime(totalSec);
+      const spoken = getSpokenConfirmation(label);
+      if (spoken) speakText(spoken);
       if (type === 'epi') {
         epiCount++;
         lastEpiSec = totalSec;
