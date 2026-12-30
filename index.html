@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kit Interativo de Enfermagem — PCR, Antídotos e Balanço Hídrico</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KBZF6HCLP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0KBZF6HCLP');
+  </script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -481,6 +489,88 @@
       font-size: 0.8rem;
       padding: 0 16px 28px;
     }
+
+    /* Support / Pix Card */
+    .support-wrapper {
+      max-width: 680px;
+      margin: 0 auto 22px;
+      text-align: center;
+    }
+    .btn-support {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-support:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.32);
+    }
+    .pix-support-card {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      margin-top: 0;
+      padding: 0 18px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: left;
+      transition: max-height 0.4s ease, opacity 0.3s ease, margin-top 0.3s ease, padding 0.3s ease, border-color 0.3s ease;
+    }
+    .pix-support-card.open {
+      max-height: 520px;
+      opacity: 1;
+      margin-top: 14px;
+      padding: 18px;
+      border-color: #99f6e4;
+    }
+    .pix-support-card h4 {
+      color: var(--primary);
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .pix-key-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px dashed #5eead4;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .pix-key-box code {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .donation-methods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .donation-method {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
   </style>
 </head>
 <body>
@@ -705,10 +795,55 @@
   </main>
 
   <footer>
+    <div class="support-wrapper">
+      <button type="button" class="btn-support" id="btn-apoie" aria-expanded="false" aria-controls="pix-support-card">
+        ❤️ Apoie esse projeto
+      </button>
+      <div class="pix-support-card" id="pix-support-card">
+        <h4>☕ Obrigado por apoiar a educação em Enfermagem!</h4>
+        <p class="muted">Este kit é gratuito e educativo. Qualquer contribuição ajuda a manter e criar novas ferramentas para estudantes e profissionais.</p>
+        <div class="pix-key-box">
+          <div>
+            <div class="muted" style="font-size:0.75rem;">Chave Pix (E-mail)</div>
+            <code id="pix-key">amandagabriel1998@gmail.com</code>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-pix">📋 Copiar Pix</button>
+        </div>
+        <div class="donation-methods">
+          <div class="donation-method">
+            <strong>💳 Pix (qualquer valor)</strong><br />
+            <span class="muted">Rápido e sem taxas, direto pelo app do seu banco.</span>
+          </div>
+          <div class="donation-method">
+            <strong>📣 Compartilhe</strong><br />
+            <span class="muted">Envie este kit para colegas de turma ou equipe de enfermagem.</span>
+          </div>
+        </div>
+      </div>
+    </div>
     Ferramenta de apoio educativo e simulação realística em Enfermagem. Em situações reais, siga sempre os protocolos institucionais, diretrizes vigentes (AHA/SBC) e prescrição médica.
   </footer>
 
   <script>
+    // ==================== APOIE ESSE PROJETO (PIX CARD) ====================
+    document.getElementById('btn-apoie').addEventListener('click', (e) => {
+      const card = document.getElementById('pix-support-card');
+      const isOpen = card.classList.toggle('open');
+      e.currentTarget.setAttribute('aria-expanded', isOpen);
+      if (typeof gtag === 'function') {
+        gtag('event', 'click_apoie_projeto', { expanded: isOpen });
+      }
+    });
+
+    document.getElementById('btn-copy-pix').addEventListener('click', (e) => {
+      const key = document.getElementById('pix-key').textContent.trim();
+      const btn = e.currentTarget;
+      navigator.clipboard?.writeText(key).then(() => {
+        btn.textContent = '✅ Pix copiado!';
+        setTimeout(() => btn.textContent = '📋 Copiar Pix', 2000);
+      });
+    });
+
     // ==================== TABS ====================
     document.querySelectorAll('nav.tabs button').forEach(btn => {
       btn.addEventListener('click', () => {
