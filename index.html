@@ -1070,6 +1070,7 @@
     document.getElementById('btn-pcr-start').addEventListener('click', () => {
       if (pcrInterval) return;
       ensureAudio();
+      speakText('Iniciando RCP');
       pcrInterval = setInterval(tickPCR, 1000);
       startMetronome();
       document.getElementById('btn-pcr-start').style.display = 'none';
